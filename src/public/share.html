@@ -4,6 +4,7 @@
 	<meta charset='UTF-8'>
 	<meta name='viewport' content='width=device-width, initial-scale=1.0'>
 	<script src='https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.12/marked.min.js'></script>
+	<script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
 	<title>Shared Memo</title>
 	<link id='hljs-light-theme' rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css'>
 	<link id='hljs-dark-theme' rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css' disabled>
@@ -59,29 +60,60 @@
   .note-meta { font-size: 0.8rem; color: var(--text-secondary); }
   .note-content { word-wrap: break-word; font-size: 1rem; }
   .note-content a { color: var(--primary-color); }
-  .note-content h1, .note-content h2, .note-content h3 { margin: 1em 0 0.5em; line-height: 1.3; }
-  .note-content h1 { font-size: 1.5em; }
-  .note-content h2 { font-size: 1.25em; }
-  .note-content h3 { font-size: 1.1em; }
+  .note-content h1, .note-content h2, .note-content h3,
+  .note-content h4, .note-content h5, .note-content h6 {
+	margin: 1.25em 0 0.6em;
+	line-height: 1.3;
+	font-weight: 600;
+	color: var(--text-color);
+  }
+  .note-content h1 { font-size: 1.7em; }
+  .note-content h2 { font-size: 1.4em; }
+  .note-content h3 { font-size: 1.2em; }
+  .note-content h4 { font-size: 1.05em; }
+  .note-content h5, .note-content h6 { font-size: 1em; }
+  .note-content h1, .note-content h2 {
+	padding-bottom: 0.3em;
+	border-bottom: 1px solid var(--border-color);
+  }
+  .note-content > :first-child { margin-top: 0; }
   .note-content p { margin: 0 0 1em; }
-  .note-content ul, .note-content ol { padding-left: 1.5em; margin-bottom: 1em; }
-  .note-content li { margin-bottom: 0.25em; }
-  .note-content blockquote { border-left: 3px solid var(--primary-color); padding-left: 1em; margin: 1em 0; color: var(--text-secondary); }
-  .note-content code { background-color: var(--border-color); padding: 0.2em 0.4em; border-radius: 4px; font-size: 85%; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace; }
-  .note-content pre { padding: 1rem; border-radius: 8px; overflow-x: auto; background-color: rgba(0,0,0,0.05); white-space: pre; }
-  html[data-theme='dark'] .note-content pre { background-color: rgba(0,0,0,0.2); }
-  .note-content pre code { background: none; padding: 0; }
+  .note-content ul, .note-content ol { padding-left: 1.5em; margin: 0 0 1em; }
+  .note-content li { margin: 0.25em 0; }
+  .note-content li > p { margin: 0.25em 0; }
+  .note-content li > ul, .note-content li > ol { margin: 0.25em 0; }
+  .note-content .task-list-item { list-style: none; margin-left: -1.5em; }
+  .note-content .task-list-item input[type="checkbox"] { margin: 0 0.5em 0 0; accent-color: var(--primary-color); vertical-align: middle; }
+  .note-content a { color: var(--primary-color); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary-color) 45%, transparent); text-underline-offset: 0.15em; }
+  .note-content a:hover { text-decoration-color: currentColor; }
+  .note-content blockquote { border-left: 3px solid var(--primary-color); padding: 0.15em 0 0.15em 1em; margin: 1em 0; color: var(--text-secondary); }
+  .note-content :not(pre) > code { background-color: var(--border-color); background-color: color-mix(in srgb, var(--border-color) 65%, transparent); padding: 0.15em 0.4em; border-radius: 0.35em; font-size: 0.875em; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace; }
+  .note-content pre { padding: 1em 1.2em; border: 1px solid var(--border-color); border-radius: 8px; overflow-x: auto; background-color: var(--bg-color); background-color: color-mix(in srgb, var(--surface-color) 82%, var(--border-color)); white-space: pre; line-height: 1.6; font-size: 0.875em; }
+  html[data-theme='dark'] .note-content pre { background-color: #282c34; background-color: color-mix(in srgb, var(--surface-color) 65%, #000); }
+  .note-content pre code { display: block; background: none; padding: 0; color: inherit; font-size: inherit; white-space: inherit; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace; }
   .note-content hr { border: 0; border-top: 1px solid var(--border-color); margin: 1.5em 0; }
-  .note-content table { width: 100%; border-collapse: collapse; margin: 1em 0; border: 1px solid var(--border-color); }
+  .note-content kbd { padding: 0.15em 0.45em; border: 1px solid var(--border-color); border-bottom-width: 2px; border-radius: 4px; background: var(--surface-color); font: 0.85em 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace; }
+  .note-content details { margin: 1em 0; padding: 0.75em 1em; border: 1px solid var(--border-color); border-radius: var(--border-radius-base); }
+  .note-content summary { cursor: pointer; font-weight: 600; }
+  .table-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1em 0; }
+  .note-content table { width: 100%; border-collapse: collapse; margin: 0; border: 1px solid var(--border-color); }
   .note-content th, .note-content td { padding: 10px 15px; border: 1px solid var(--border-color); text-align: left; }
   .note-content thead th { background-color: rgba(0,0,0,0.05); }
+  html[data-theme='dark'] .note-content thead th { background-color: rgba(255,255,255,0.05); }
+  .note-content tbody tr:nth-of-type(even) { background-color: rgba(0,0,0,0.025); }
+  html[data-theme='dark'] .note-content tbody tr:nth-of-type(even) { background-color: rgba(255,255,255,0.03); }
+  @media (max-width: 600px) {
+	body { padding: 1rem 0.75rem; }
+	.note { padding: 1rem; }
+	.note-content th, .note-content td { padding: 8px 10px; }
+  }
   #loader { text-align: center; color: var(--text-secondary); padding: 3rem 0; }
   .spinner { width: 40px; height: 40px; border: 4px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   .note-content img,
   .note-content video {
-	max-width: 100%; height: auto; display: block; margin-left: auto; margin-right: auto; margin-top: 0.5em; margin-bottom: 0.5em; border-radius: var(--border-radius-base);
+	max-height: 450px; max-width: 100%; height: auto; object-fit: contain; display: block; margin-left: auto; margin-right: auto; margin-top: 0.5em; margin-bottom: 0.5em; border-radius: var(--border-radius-base);
   }
   .attachments-grid { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); }
   .attachment-link {
@@ -145,7 +177,25 @@
 	};
 	const textFileExtensions = ['txt', 'js', 'json', 'py', 'css', 'html', 'md', 'sh', 'java', 'c', 'cpp', 'go', 'rb', 'xml', 'log', 'yaml', 'toml', 'yml'];
 
+	const renderer = new marked.Renderer();
+	const originalTableRenderer = renderer.table.bind(renderer);
+	const originalListItemRenderer = renderer.listitem.bind(renderer);
+	renderer.table = (header, body) => `<div class="table-wrapper">${originalTableRenderer(header, body)}</div>`;
+	renderer.listitem = function(token) {
+		const itemHtml = originalListItemRenderer(token);
+		return token.task ? itemHtml.replace('<li>', '<li class="task-list-item">') : itemHtml;
+	};
+	renderer.code = function(token) {
+		const code = token.text;
+		const lang = token.lang;
+		const result = lang && hljs.getLanguage(lang)
+			? hljs.highlight(code, { language: lang, ignoreIllegals: true })
+			: hljs.highlightAuto(code);
+		const languageName = /^[a-z0-9_+-]+$/i.test(result.language || '') ? result.language : 'plaintext';
+		return `<pre><code class="hljs language-${languageName}">${result.value}</code></pre>`;
+	};
 	marked.setOptions({
+		renderer,
 		breaks: true,
 		gfm: true
 	});

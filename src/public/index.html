@@ -1516,6 +1516,7 @@
 
   .code-block-wrapper pre {
 	margin: 0;
+	padding-top: 2.5rem;
   }
   .copy-code-btn {
 	position: absolute;
@@ -1538,6 +1539,18 @@
 
   .code-block-wrapper:hover .copy-code-btn {
 	opacity: 1;
+  }
+
+  .copy-code-btn:focus-visible {
+	opacity: 1;
+	outline: 2px solid var(--primary-color);
+	outline-offset: 2px;
+  }
+
+  @media (hover: none) {
+	.copy-code-btn {
+	  opacity: 1;
+	}
   }
 
   .copy-code-btn:hover {

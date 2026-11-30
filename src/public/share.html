@@ -104,10 +104,11 @@
   html[data-theme='dark'] .note-content .token.string { color: #a5d6ff; }
   html[data-theme='dark'] .note-content .token.parameter,
   html[data-theme='dark'] .note-content .token.variable { color: #79c0ff; }
-  .code-block-wrapper { position: relative; margin: 1em 0; }
-  .code-block-wrapper pre { margin: 0; padding-top: 2.5rem; }
-  .code-language { position: absolute; top: 0.55rem; left: 0.75rem; color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; line-height: 1.5; user-select: none; }
-  .copy-code-btn { position: absolute; top: 0.4rem; right: 0.4rem; z-index: 1; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 4px; background: #616161; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0.9; transition: background-color 0.2s ease, opacity 0.2s ease; }
+  .code-block-wrapper { margin: 1em 0; }
+  .code-block-header { display: flex; align-items: center; justify-content: space-between; min-height: 2.5rem; padding: 0.25rem 0.5rem 0.25rem 0.75rem; border: 1px solid var(--border-color); border-radius: 8px 8px 0 0; background-color: var(--surface-color); }
+  .code-block-wrapper pre { margin: 0; border-top: 0; border-radius: 0 0 8px 8px; }
+  .code-language { color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; line-height: 1.5; user-select: none; }
+  .copy-code-btn { position: static; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 4px; background: #616161; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0.9; transition: background-color 0.2s ease, opacity 0.2s ease; }
   .copy-code-btn:hover { background: var(--primary-color); opacity: 1; }
   .copy-code-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; opacity: 1; }
   .copy-code-btn.copied { background: #2f855a; }
@@ -228,7 +229,7 @@
 		const escapeHtml = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 		const copyButton = `<button type="button" class="copy-code-btn" title="Copy code" aria-label="Copy code"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>`;
 		const codeLanguage = `<span class="code-language">${escapeHtml(languageLabel)}</span>`;
-		return `<div class="code-block-wrapper">${codeLanguage}${copyButton}<pre><code class="${languageClass}">${highlightedCode}</code></pre></div>`;
+		return `<div class="code-block-wrapper"><div class="code-block-header">${codeLanguage}${copyButton}</div><pre><code class="${languageClass}">${highlightedCode}</code></pre></div>`;
 	};
 	marked.setOptions({
 		renderer,
@@ -275,7 +276,7 @@
 	mainContent.addEventListener('click', async event => {
 		const copyButton = event.target.closest('.copy-code-btn');
 		if (!copyButton) return;
-		const codeElement = copyButton.parentElement.querySelector('pre code');
+		const codeElement = copyButton.closest('.code-block-wrapper').querySelector('pre code');
 		if (!codeElement) return;
 		const originalIcon = copyButton.innerHTML;
 		const successIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;

@@ -1536,14 +1536,27 @@
 	margin: 1em 0;
   }
 
+  .code-block-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 2.5rem;
+	padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+	border: 1px solid var(--border-color);
+	border-radius: 8px 8px 0 0;
+	background-color: var(--surface-color);
+  }
+
+  html[data-theme='dark'] .code-block-header {
+	background-color: var(--surface-color);
+  }
+
   .code-block-wrapper pre {
 	margin: 0;
-	padding-top: 2.5rem;
+	border-top: 0;
+	border-radius: 0 0 8px 8px;
   }
   .code-language {
-	position: absolute;
-	top: 0.55rem;
-	left: 0.75rem;
 	color: var(--text-secondary);
 	font-size: 0.75rem;
 	font-weight: 600;
@@ -1551,9 +1564,7 @@
 	user-select: none;
   }
   .copy-code-btn {
-	position: absolute;
-	top: 0;
-	right: 0;
+	position: static;
 	width: 30px;
 	height: 30px;
 	padding: 0;
@@ -3898,15 +3909,17 @@
 		const codeLanguageHtml = `<span class='code-language'>${escapeHtml(languageLabel)}</span>`;
 
 		const copyButtonHtml = `
-							<button class='copy-code-btn' data-code='${escapeHtml(code)}' title='Copy code'>
+							<button type='button' class='copy-code-btn' data-code='${escapeHtml(code)}' title='Copy code' aria-label='Copy code'>
 									<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='9' y='9' width='13' height='13' rx='2' ry='2'></rect><path d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'></path></svg>
 							</button>
 					`;
 
 		const finalHtml = `
 							<div class='code-block-wrapper'>
-									${codeLanguageHtml}
-									${copyButtonHtml}
+									<div class='code-block-header'>
+											${codeLanguageHtml}
+											${copyButtonHtml}
+									</div>
 									<pre><code class='${languageClass}'>${highlightedCode}</code></pre>
 							</div>
 					`;

@@ -286,14 +286,22 @@ async function handleSearchRequest(request, env) {
 	const startTimestamp = searchParams.get('startTimestamp');
 	const endTimestamp = searchParams.get('endTimestamp');
 	const isFavoritesMode = searchParams.get('favorites') === 'true';
+	const isArchivedMode = searchParams.get('archived') === 'true';
 
 	const db = env.DB;
 	try {
 		// Escape double quotes and wrap in double quotes to handle hyphens and other special characters
 		// This treats the query as a literal phrase prefix.
 		const escapedQuery = query.replace(/"/g, '""');
-		let whereClauses = ["notes_fts MATCH ?"];
+		const isCjkQuery = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(query);
+		let whereClauses = [isArchivedMode ? "n.is_archived = 1" : "n.is_archived = 0"];
+		if (!isCjkQuery) {
+			whereClauses.unshift("notes_fts MATCH ?");
+		}
 		let bindings = [`"${escapedQuery}"*`];
+		if (isCjkQuery) {
+			bindings.push(query, query);
+		}
 		let joinClause = "";
 		if (isFavoritesMode) {
 			whereClauses.push("n.is_favorited = 1");
@@ -316,12 +324,33 @@ async function handleSearchRequest(request, env) {
 		}
 
 		const whereString = whereClauses.join(" AND ");
+		const matchCte = isCjkQuery ? `
+            WITH matched_notes AS (
+                SELECT rowid AS note_id, rank AS relevance
+                FROM notes_fts
+                WHERE notes_fts MATCH ?
+                UNION ALL
+                SELECT id AS note_id, 1000000.0 AS relevance
+                FROM notes
+                WHERE instr(content, ?) > 0 OR instr(files, ?) > 0
+            ),
+            search_results AS (
+                SELECT note_id, MIN(relevance) AS relevance
+                FROM matched_notes
+                GROUP BY note_id
+            )
+        ` : "";
+		const searchJoin = isCjkQuery
+			? "JOIN search_results sr ON n.id = sr.note_id"
+			: "JOIN notes_fts fts ON n.id = fts.rowid";
+		const relevanceOrder = isCjkQuery ? "sr.relevance" : "rank";
 		const stmt = db.prepare(`
+            ${matchCte}
             SELECT n.* FROM notes n
-            JOIN notes_fts fts ON n.id = fts.rowid
+            ${searchJoin}
             ${joinClause}
             WHERE ${whereString}
-            ORDER BY rank
+            ORDER BY ${relevanceOrder}, n.is_pinned DESC, n.updated_at DESC, n.id DESC
             LIMIT ? OFFSET ?
         `);
 

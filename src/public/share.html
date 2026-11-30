@@ -5,6 +5,8 @@
 	<meta name='viewport' content='width=device-width, initial-scale=1.0'>
 	<script src='https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.12/marked.min.js'></script>
 	<script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+	<script src='https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js'></script>
+	<script src='https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js'></script>
 	<title>Shared Memo</title>
 	<link id='hljs-light-theme' rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css'>
 	<link id='hljs-dark-theme' rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css' disabled>
@@ -91,8 +93,20 @@
   .note-content pre { padding: 1em 1.2em; border: 1px solid var(--border-color); border-radius: 8px; overflow-x: auto; background-color: var(--bg-color); background-color: color-mix(in srgb, var(--surface-color) 82%, var(--border-color)); white-space: pre; line-height: 1.6; font-size: 0.875em; }
   html[data-theme='dark'] .note-content pre { background-color: #282c34; background-color: color-mix(in srgb, var(--surface-color) 65%, #000); }
   .note-content pre code { display: block; background: none; padding: 0; color: inherit; font-size: inherit; white-space: inherit; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace; }
+  .note-content .token.comment { color: #6a737d; }
+  .note-content .token.keyword { color: #d73a49; }
+  .note-content .token.function { color: #6f42c1; }
+  .note-content .token.string { color: #032f62; }
+  .note-content .token.parameter, .note-content .token.variable { color: #005cc5; }
+  html[data-theme='dark'] .note-content .token.comment { color: #8b949e; }
+  html[data-theme='dark'] .note-content .token.keyword { color: #ff7b72; }
+  html[data-theme='dark'] .note-content .token.function { color: #d2a8ff; }
+  html[data-theme='dark'] .note-content .token.string { color: #a5d6ff; }
+  html[data-theme='dark'] .note-content .token.parameter,
+  html[data-theme='dark'] .note-content .token.variable { color: #79c0ff; }
   .code-block-wrapper { position: relative; margin: 1em 0; }
   .code-block-wrapper pre { margin: 0; padding-top: 2.5rem; }
+  .code-language { position: absolute; top: 0.55rem; left: 0.75rem; color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; line-height: 1.5; user-select: none; }
   .copy-code-btn { position: absolute; top: 0.4rem; right: 0.4rem; z-index: 1; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 4px; background: #616161; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0.9; transition: background-color 0.2s ease, opacity 0.2s ease; }
   .copy-code-btn:hover { background: var(--primary-color); opacity: 1; }
   .copy-code-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; opacity: 1; }
@@ -193,13 +207,28 @@
 	};
 	renderer.code = function(token) {
 		const code = token.text;
-		const lang = token.lang;
-		const result = lang && hljs.getLanguage(lang)
-			? hljs.highlight(code, { language: lang, ignoreIllegals: true })
-			: hljs.highlightAuto(code);
-		const languageName = /^[a-z0-9_+-]+$/i.test(result.language || '') ? result.language : 'plaintext';
+		const lang = String(token.lang || '').trim().split(/\s+/)[0];
+		const languageLabel = lang || 'text';
+		let languageClass;
+		let highlightedCode;
+		if (!lang) {
+			languageClass = 'hljs language-plaintext';
+			highlightedCode = hljs.highlight(code, { language: 'plaintext' }).value;
+		} else if (/^(bash|sh|shell)$/i.test(lang) && window.Prism && Prism.languages.bash) {
+			languageClass = 'language-bash';
+			highlightedCode = Prism.highlight(code, Prism.languages.bash, 'bash');
+		} else {
+			const result = lang && hljs.getLanguage(lang)
+				? hljs.highlight(code, { language: lang, ignoreIllegals: true })
+				: hljs.highlightAuto(code);
+			const languageName = /^[a-z0-9_+-]+$/i.test(result.language || '') ? result.language : 'plaintext';
+			languageClass = `hljs language-${languageName}`;
+			highlightedCode = result.value;
+		}
+		const escapeHtml = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 		const copyButton = `<button type="button" class="copy-code-btn" title="Copy code" aria-label="Copy code"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>`;
-		return `<div class="code-block-wrapper">${copyButton}<pre><code class="hljs language-${languageName}">${result.value}</code></pre></div>`;
+		const codeLanguage = `<span class="code-language">${escapeHtml(languageLabel)}</span>`;
+		return `<div class="code-block-wrapper">${codeLanguage}${copyButton}<pre><code class="${languageClass}">${highlightedCode}</code></pre></div>`;
 	};
 	marked.setOptions({
 		renderer,

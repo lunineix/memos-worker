@@ -7380,8 +7380,10 @@
 		}
 	});
 
+	let notesFetchSequence = 0;
 	async function fetchNotes(page = 1) {
-		if (appState.pagination.isLoading) return;
+		if (appState.pagination.isLoading && page > 1) return;
+		const requestSequence = ++notesFetchSequence;
 		appState.pagination.isLoading = true;
 		const isAppending = page > 1;
 		const currentLoader = isAppending ? scrollLoader : refreshLoader;
@@ -7413,13 +7415,15 @@
 			}
 
 			const response = await fetch(url.toString());
+			if (requestSequence !== notesFetchSequence) return;
 			if (response.status === 401) {
 				showLoginScreen();
 				return;
 			}
 			if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-			showAppScreen();
 			const data = await response.json();
+			if (requestSequence !== notesFetchSequence) return;
+			showAppScreen();
 			if (!isAppending) {
 				allNotesCache = [];
 				notesContainer.innerHTML = '';
@@ -7441,17 +7445,21 @@
 				}
 			}
 		} catch (error) {
-			currentLoader.textContent = `Failed to load: ${error.message}`;
+			if (requestSequence === notesFetchSequence) {
+				currentLoader.textContent = `Failed to load: ${error.message}`;
+			}
 		} finally {
-			appState.pagination.isLoading = false;
-			refreshLoader.style.display = 'none';
+			if (requestSequence === notesFetchSequence) {
+				appState.pagination.isLoading = false;
+				refreshLoader.style.display = 'none';
 
-			const initialLoader = document.getElementById('initial-loader');
-			if (initialLoader && initialLoader.style.display !== 'none') {
-				initialLoader.style.opacity = '0';
-				setTimeout(() => {
-					initialLoader.style.display = 'none';
-				}, 200);
+				const initialLoader = document.getElementById('initial-loader');
+				if (initialLoader && initialLoader.style.display !== 'none') {
+					initialLoader.style.opacity = '0';
+					setTimeout(() => {
+						initialLoader.style.display = 'none';
+					}, 200);
+				}
 			}
 		}
 	}

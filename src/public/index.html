@@ -7,6 +7,8 @@
 	<title>MEMOS-WORKER</title>
 	<script src='https://unpkg.com/turndown@7.2.1/dist/turndown.js'></script>
 	<script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js'></script>
+	<script src='https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/prism.min.js'></script>
+	<script src='https://cdnjs.cloudflare.com/ajax/libs/prism/1.30.0/components/prism-bash.min.js'></script>
 	<link id='hljs-light-theme' rel='stylesheet'
 				href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css'>
 	<link id='hljs-dark-theme' rel='stylesheet'
@@ -1102,6 +1104,26 @@
 	font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
   }
 
+  .note-content .token.comment, .edit-preview .token.comment { color: #6a737d; }
+  .note-content .token.keyword, .edit-preview .token.keyword { color: #d73a49; }
+  .note-content .token.function, .edit-preview .token.function { color: #6f42c1; }
+  .note-content .token.string, .edit-preview .token.string { color: #032f62; }
+  .note-content .token.parameter, .edit-preview .token.parameter,
+  .note-content .token.variable, .edit-preview .token.variable { color: #005cc5; }
+
+  html[data-theme='dark'] .note-content .token.comment,
+  html[data-theme='dark'] .edit-preview .token.comment { color: #8b949e; }
+  html[data-theme='dark'] .note-content .token.keyword,
+  html[data-theme='dark'] .edit-preview .token.keyword { color: #ff7b72; }
+  html[data-theme='dark'] .note-content .token.function,
+  html[data-theme='dark'] .edit-preview .token.function { color: #d2a8ff; }
+  html[data-theme='dark'] .note-content .token.string,
+  html[data-theme='dark'] .edit-preview .token.string { color: #a5d6ff; }
+  html[data-theme='dark'] .note-content .token.parameter,
+  html[data-theme='dark'] .edit-preview .token.parameter,
+  html[data-theme='dark'] .note-content .token.variable,
+  html[data-theme='dark'] .edit-preview .token.variable { color: #79c0ff; }
+
   body[data-theme='dark'] .note-content pre,
   body[data-theme='dark'] .edit-preview pre {
 	background-color: #282c34;
@@ -1517,6 +1539,16 @@
   .code-block-wrapper pre {
 	margin: 0;
 	padding-top: 2.5rem;
+  }
+  .code-language {
+	position: absolute;
+	top: 0.55rem;
+	left: 0.75rem;
+	color: var(--text-secondary);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.5;
+	user-select: none;
   }
   .copy-code-btn {
 	position: absolute;
@@ -3842,18 +3874,28 @@
 	};
 	renderer.code = function(token) {
 		const code = token.text;
-		const lang = token.lang;
-		let result;
-		if (lang && hljs.getLanguage(lang)) {
-			result = hljs.highlight(code, { language: lang, ignoreIllegals: true });
+		const lang = String(token.lang || '').trim().split(/\s+/)[0];
+		const languageLabel = lang || 'text';
+		let languageClass;
+		let highlightedCode;
+		if (!lang) {
+			languageClass = 'hljs language-plaintext';
+			highlightedCode = hljs.highlight(code, { language: 'plaintext' }).value;
+		} else if (/^(bash|sh|shell)$/i.test(lang) && window.Prism && Prism.languages.bash) {
+			languageClass = 'language-bash';
+			highlightedCode = Prism.highlight(code, Prism.languages.bash, 'bash');
 		} else {
-			result = hljs.highlightAuto(code);
+			const result = lang && hljs.getLanguage(lang)
+				? hljs.highlight(code, { language: lang, ignoreIllegals: true })
+				: hljs.highlightAuto(code);
+			const languageName = result.language || 'plaintext';
+			languageClass = `hljs language-${languageName}`;
+			highlightedCode = result.value;
 		}
-		const languageName = result.language || 'plaintext';
-		const highlightedCode = result.value;
 		const escapeHtml = (str) => {
 			return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 		};
+		const codeLanguageHtml = `<span class='code-language'>${escapeHtml(languageLabel)}</span>`;
 
 		const copyButtonHtml = `
 							<button class='copy-code-btn' data-code='${escapeHtml(code)}' title='Copy code'>
@@ -3863,8 +3905,9 @@
 
 		const finalHtml = `
 							<div class='code-block-wrapper'>
+									${codeLanguageHtml}
 									${copyButtonHtml}
-									<pre><code class='hljs language-${languageName}'>${highlightedCode}</code></pre>
+									<pre><code class='${languageClass}'>${highlightedCode}</code></pre>
 							</div>
 					`;
 		return finalHtml;

@@ -1091,7 +1091,7 @@
 	line-height: 1.6;
 	font-size: 0.875em;
 	background-color: var(--bg-color);
-	background-color: color-mix(in srgb, var(--surface-color) 82%, var(--border-color));
+	background-color: #f6f8fa;
   }
 
   .note-content pre code,
@@ -1127,8 +1127,13 @@
   body[data-theme='dark'] .note-content pre,
   body[data-theme='dark'] .edit-preview pre {
 	background-color: #282c34;
-	background-color: color-mix(in srgb, var(--surface-color) 65%, #000);
+	background-color: #0d1117;
 	border-color: var(--border-color);
+  }
+
+  html[data-theme='dark'] .note-content pre,
+  html[data-theme='dark'] .edit-preview pre {
+	background-color: #0d1117;
   }
 
   .note-content hr, .edit-preview hr {
@@ -1544,11 +1549,11 @@
 	padding: 0.25rem 0.5rem 0.25rem 0.75rem;
 	border: 1px solid var(--border-color);
 	border-radius: 8px 8px 0 0;
-	background-color: var(--surface-color);
+	background-color: #eef2f6;
   }
 
   html[data-theme='dark'] .code-block-header {
-	background-color: var(--surface-color);
+	background-color: #161b22;
   }
 
   .code-block-wrapper pre {
@@ -1557,11 +1562,15 @@
 	border-radius: 0 0 8px 8px;
   }
   .code-language {
-	color: var(--text-secondary);
+	color: #57606a;
 	font-size: 0.75rem;
 	font-weight: 600;
 	line-height: 1.5;
 	user-select: none;
+  }
+
+  html[data-theme='dark'] .code-language {
+	color: #8b949e;
   }
   .copy-code-btn {
 	position: static;

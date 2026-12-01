@@ -1,4 +1,4 @@
-[English](./README.md)
+简体中文 | [English](./README_en.md)
 
 # Memos Worker: 由 Cloudflare 驱动的笔记与知识库
 

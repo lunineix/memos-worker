@@ -1,4 +1,4 @@
-[中文](./README_zh.md)
+[Simplified Chinese](./README.md) | English
 
 # Memos Worker: A Cloudflare-Powered Notes and Knowledge Base
 

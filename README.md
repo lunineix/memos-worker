@@ -1,3 +1,13 @@
+```json
+{
+  "server_name": "abc.abrdns.com",
+  "handshake": {
+    "server": "127.0.0.1",
+    "server_port": 443
+  }
+}
+```
+
 简体中文 | [English](./README_en.md)
 
 # Memos Worker: 由 Cloudflare 驱动的笔记与知识库
